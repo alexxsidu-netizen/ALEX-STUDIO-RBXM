@@ -1,7 +1,7 @@
 --[[
 ===============================================
-   ALEX STUDIO STUDIO - RBXM Importer
-   Delta Executor | by ALEX STUDIO Studio System
+   ALEX STUDIO - RBXM Importer
+   Delta Executor | by ALEX STUDIO System
    v26.3 + AI Assistant + Copy Feature
 ===============================================
 ]]
@@ -790,7 +790,7 @@ local function darkBtn(parent, txt, sz, pos, fs) local b = mkBtn(parent, txt, sz
 stroke(b, 1.2);
 addHoverC(b, "darkBlue", "darkBlueH") return b
 end
-local togglePanel, setTab, refreshStats, refreshFavs, logEvent, addHistory-- CLIPBOARD HELPER (multi-fallback)
+local togglePanel, setTab, refreshStats, refreshFavs, logEvent, addHistory, doScan-- CLIPBOARD HELPER (multi-fallback)
 local function copyToClipboard(text) text = tostring(text or "") if text == "" then
   return false
 end
@@ -842,7 +842,7 @@ end
 )
 end
 -- Toolbar
-local ToolbarBtn = mkBtn(ScreenGui, "ALEX STUDIO", UDim2.new(0, 46, 0, 46), UDim2.new(0, 710, 0, 38), 0, C.txt0, 11) solid(ToolbarBtn, "bg0");
+local ToolbarBtn = mkBtn(ScreenGui, "ALEX", UDim2.new(0, 46, 0, 46), UDim2.new(0, 710, 0, 38), 0, C.txt0, 11) solid(ToolbarBtn, "bg0");
 ToolbarBtn.Font = Enum.Font.GothamBold corner(ToolbarBtn, 23);
 stroke(ToolbarBtn, 2) addHoverC(ToolbarBtn, "bg0", "bg3") local ActiveDot = Instance.new("Frame") ActiveDot.Size = UDim2.new(0, 9, 0, 9);
 ActiveDot.Position = UDim2.new(1,  - 11, 0, 2) ActiveDot.BackgroundColor3 = C.txt3;
@@ -869,7 +869,7 @@ local header = Instance.new("Frame") header.Size = UDim2.new(1,  - 20, 0, 46);
 header.Position = UDim2.new(0, 10, 0, 10) solid(header, "bg1");
 header.ZIndex = 16;
 header.Parent = Panel corner(header, 16);
-stroke(header, 1.5) lbl(header, "ALEX STUDIO Studio", UDim2.new(1,  - 120, 0, 20), UDim2.new(0, 16, 0, 5), C.txt0, 14, "GothamBold", "Left") lbl(header, "RBXM Importer  " .. VERSION, UDim2.new(1,  - 120, 0, 14), UDim2.new(0, 16, 0, 25), C.txt2, 10, "Gotham", "Left") local MinBtn = mkBtn(header, "-", UDim2.new(0, 28, 0, 28), UDim2.new(1,  - 70, 0.5,  - 14), 1, C.txt1, 18) corner(MinBtn, 14);
+stroke(header, 1.5) lbl(header, "ALEX STUDIO", UDim2.new(1,  - 120, 0, 20), UDim2.new(0, 16, 0, 5), C.txt0, 14, "GothamBold", "Left") lbl(header, "RBXM Importer  " .. VERSION, UDim2.new(1,  - 120, 0, 14), UDim2.new(0, 16, 0, 25), C.txt2, 10, "Gotham", "Left") local MinBtn = mkBtn(header, "-", UDim2.new(0, 28, 0, 28), UDim2.new(1,  - 70, 0.5,  - 14), 1, C.txt1, 18) corner(MinBtn, 14);
 addHover(MinBtn, 1, 0.85) local CloseBtn = mkBtn(header, "X", UDim2.new(0, 28, 0, 28), UDim2.new(1,  - 38, 0.5,  - 14), 1, C.txt1, 12) corner(CloseBtn, 14);
 addHover(CloseBtn, 1, 0.85)-- BODY
 local body = Instance.new("Frame") body.Size = UDim2.new(1, 0, 1,  - 64);
@@ -1085,7 +1085,7 @@ for _, m in ipairs(MENU) do
 end
 -- HOME
  do
-  local f = makeRow(pages.Home, 60) lbl(f, "ALEX STUDIO Studio", UDim2.new(1,  - 28, 0, 22), UDim2.new(0, 14, 0, 8), C.txt0, 16, "GothamBold", "Left") local sub = lbl(f, "RBXM / RBXL Importer  " .. VERSION, UDim2.new(1,  - 28, 0, 14), UDim2.new(0, 14, 0, 34), C.accent, 10, "GothamMedium", "Left") bind(sub, "TextColor3", "accent")
+  local f = makeRow(pages.Home, 60) lbl(f, "ALEX STUDIO", UDim2.new(1,  - 28, 0, 22), UDim2.new(0, 14, 0, 8), C.txt0, 16, "GothamBold", "Left") local sub = lbl(f, "RBXM / RBXL Importer  " .. VERSION, UDim2.new(1,  - 28, 0, 14), UDim2.new(0, 14, 0, 34), C.accent, 10, "GothamMedium", "Left") bind(sub, "TextColor3", "accent")
 end
 local execName = "Unknown" pcall(function() if identifyexecutor then
   execName = tostring((identifyexecutor()))
@@ -1524,6 +1524,7 @@ end
 -- ===============================
 --   PAGE: AI ASSISTANT (v2 - Full Copy + Smart Response)
 -- ===============================
+do
 local AI =  {
   chatRows =  {
   }, maxHistory = 60, lastTopic = nil,
@@ -1596,7 +1597,7 @@ end
 },  {
   kw =  {
     "siapa kamu", "kamu siapa", "nama kamu"
-  }, prio = 5, ans = function() return "🤖 Aku ALEX STUDIO Assistant — asisten lokal di ALEX STUDIO Studio Importer.\nBisa bantu: scan, import, musik, theme, dan troubleshooting."
+  }, prio = 5, ans = function() return "🤖 Aku ALEX STUDIO Assistant — asisten lokal di ALEX STUDIO Importer.\nBisa bantu: scan, import, musik, theme, dan troubleshooting."
 end
 }, -- === MUSIC RECOMMENDATIONS ===
  {
@@ -1665,7 +1666,7 @@ end
  {
   kw =  {
     "version", "versi", "v26"
-  }, prio = 5, ans = function() return "📦 ALEX STUDIO Studio " .. VERSION .. " — Music Player + AI Assistant."
+  }, prio = 5, ans = function() return "📦 ALEX STUDIO " .. VERSION .. " — Music Player + AI Assistant."
 end
 },  {
   kw =  {
@@ -1901,6 +1902,7 @@ local aiGreeted = false openHooks.AI = function() if not aiGreeted then
   aiGreeted = true task.wait(0.2) addChatBubble("🤖 Halo! Aku ALEX STUDIO Assistant.", false) task.wait(0.35) addChatBubble("Aku bisa bantu:\n• Scan file — ketik: scan\n• Putar musik — ketik: musik\n• Ganti tema — ketik: theme\n• Lihat stats — ketik: stats\n\n💡 Klik bubble-ku untuk COPY teks!", false)
 end
 end
+end
 -- ===============================
 --   PAGE: COLORS
 -- ===============================
@@ -2122,10 +2124,10 @@ end
 end
 ) settingRow(pages.Settings, "Notifications", "Tampilkan toast notifikasi", toastsOn, function(v) toastsOn = v
 end
-) textRow(pages.Help, "1. Taruh file .rbxm / .rbxl di folder workspace executor.", 44) textRow(pages.Help, "2. Buka Scan → tekan Scan Files.", 32) textRow(pages.Help, "3. Buka Library → tekan IMPORT.", 44) textRow(pages.Help, "4. Menu Music untuk 48 lagu DJ.", 32) textRow(pages.Help, "5. Menu AI untuk chat dengan asisten.", 32) textRow(pages.Help, "6. Klik bubble AI untuk COPY jawaban.", 32) textRow(pages.Help, "7. Menu Colors untuk ganti tema.", 44) infoRow(pages.About, "Nama", "ALEX STUDIO Studio Importer") do
+) textRow(pages.Help, "1. Taruh file .rbxm / .rbxl di folder workspace executor.", 44) textRow(pages.Help, "2. Buka Scan → tekan Scan Files.", 32) textRow(pages.Help, "3. Buka Library → tekan IMPORT.", 44) textRow(pages.Help, "4. Menu Music untuk 48 lagu DJ.", 32) textRow(pages.Help, "5. Menu AI untuk chat dengan asisten.", 32) textRow(pages.Help, "6. Klik bubble AI untuk COPY jawaban.", 32) textRow(pages.Help, "7. Menu Colors untuk ganti tema.", 44) infoRow(pages.About, "Nama", "ALEX STUDIO Importer") do
   local _, v = infoRow(pages.About, "Versi", VERSION) bind(v, "TextColor3", "accent")
 end
-infoRow(pages.About, "Executor", "Delta") infoRow(pages.About, "Author", "ALEX STUDIO Studio System") infoRow(pages.About, "Music", "48 Lagu DJ") infoRow(pages.About, "AI", "ALEX STUDIO Assistant")-- SCAN LOGIC
+infoRow(pages.About, "Executor", "Delta") infoRow(pages.About, "Author", "ALEX STUDIO System") infoRow(pages.About, "Music", "48 Lagu DJ") infoRow(pages.About, "AI", "ALEX STUDIO Assistant")-- SCAN LOGIC
 local function setProgress(pct, text, filesCount) pct = math.clamp(pct, 0, 1) TweenService:Create(progBarFill, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),  {
   Size = UDim2.new(pct, 0, 1, 0)
 }):Play() progPercent.Text = math.floor(pct * 100) .. "%" if text then
@@ -2135,7 +2137,7 @@ if filesCount ~= nil then
   filesInfo.Text = "FILES " .. tostring(filesCount) fileCountLbl.Text = tostring(filesCount) .. " FILES"
 end
 end
-local scanning = false local function doScan() if scanning then
+local scanning = false function doScan() if scanning then
   return
 end
 scanning = true scanTitle.Text = "Scanning...";
@@ -2256,7 +2258,7 @@ end
 )
 end
 end
-) print("=================================================") print("[ALEX STUDIO STUDIO] Successfully Executed!") print("[VERSION] " .. VERSION .. " + AI Assistant + Copy") print("[MUSIC] " .. #MUSIC_LIST .. " Lagu DJ siap diputar") print("=================================================") togglePanel(false) print("[ALEX STUDIO Studio] RBXM RBXL Importer loaded!") ScreenGui.Destroying:Connect(function() pcall(stopCurrentMusic)
+) print("=================================================") print("[ALEX STUDIO] Successfully Executed!") print("[VERSION] " .. VERSION .. " + AI Assistant + Copy") print("[MUSIC] " .. #MUSIC_LIST .. " Lagu DJ siap diputar") print("=================================================") togglePanel(false) print("[ALEX STUDIO] RBXM RBXL Importer loaded!") ScreenGui.Destroying:Connect(function() pcall(stopCurrentMusic)
 end
 )
 
