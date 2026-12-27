@@ -2656,27 +2656,9 @@ end)()
 	end
 	refreshStats()
 
-	-- garis tepi dibuat lebih halus
-	local function halus(o)
-		if o:IsA("UIStroke") and o.Parent ~= Panel then
-			o.Thickness = 1
-			o.Transparency = 0.45
-		end
-	end
-	for _, o in ipairs(Panel:GetDescendants()) do halus(o) end
-	Panel.DescendantAdded:Connect(halus)
 end)()
 
 ;(function()
-	-- tema hitam
-	strokeBase = Color3.fromRGB(170, 170, 185)
-	guiBase = Color3.fromRGB(6, 6, 8)
-	applyTheme()
-	for _, f in ipairs(header:GetChildren()) do
-		local g = f:IsA("Frame") and f.Size.Y.Offset == 2 and f:FindFirstChildOfClass("UIGradient")
-		if g then g.Color = ColorSequence.new(Color3.fromRGB(200, 200, 215)) end
-	end
-
 	-- setiap menu dibuka di jendela terpisah (kiri / kanan)
 	local WW, WH = 280, 340
 	local jendela, slot = {}, {}
@@ -2903,36 +2885,12 @@ end)()
 		return n > 0, n .. " object, " .. part .. " part"
 	end
 
-	-- ===== TEMA SPOTIFY =====
+	-- ===== WARNA PEMUTAR MUSIK =====
 	local HIJAU = Color3.fromRGB(30, 215, 96)
 	local HITAM = Color3.fromRGB(0, 0, 0)
-	shimmerOn = false
-	strokeBase = HIJAU
-	guiBase = Color3.fromRGB(18, 18, 18)
-	applyTheme()
-
-	local function gaya(o)
-		if o:IsA("UIStroke") then
-			o.Transparency = 0.85
-		elseif o:IsA("TextButton") and o.Text == "IMPORT" then
-			o.BackgroundColor3 = HIJAU
-			o.TextColor3 = HITAM
-			local baris = o.Parent
-			if baris.Size.Y.Offset == 44 then
-				local nama = baris:FindFirstChildOfClass("TextLabel")
-				if nama then
-					nama.Position = UDim2.fromOffset(46, 0)
-					nama.Size = UDim2.new(1, -126, 1, 0)
-					local cover = lbl(baris, "♪", UDim2.fromOffset(32, 32), UDim2.fromOffset(6, 6), HIJAU, 16, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
-					cover.BackgroundTransparency = 0
-					cover.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-					corner(cover, 6)
-				end
-			end
-		end
+	for _, l in ipairs(MUSIC_LIST) do
+		l[1] = l[1]:gsub("^LZEN %- ", "")
 	end
-	for _, o in ipairs(ScreenGui:GetDescendants()) do gaya(o) end
-	ScreenGui.DescendantAdded:Connect(function(o) task.defer(gaya, o) end)
 
 	-- ===== PEMUTAR MUSIK =====
 	local page = pages.Music
