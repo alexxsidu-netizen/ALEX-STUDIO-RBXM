@@ -2262,7 +2262,7 @@ end
 end
 )
 
-do
+;(function()
 	-- garis aksen di bawah header
 	local garis = Instance.new("Frame")
 	garis.Size = UDim2.new(1, -32, 0, 2)
@@ -2280,14 +2280,77 @@ do
 	})
 	grad.Parent = garis
 
-	-- teks sedikit lebih besar supaya terbaca di HP
+	-- ikon sidebar + penanda tab aktif
+	local ikon = {
+		Home = "🏠", Scan = "🔍", Library = "📚", Favorites = "⭐",
+		History = "🕘", Folders = "📁", Log = "📝", Diagnostics = "🩺",
+		Tools = "🔧", Music = "🎵", AI = "🤖", Colors = "🎨",
+		Appearance = "✨", Settings = "⚙️", Help = "❓", About = "ℹ️"
+	}
+	for nama, b in pairs(tabBtns) do
+		b.Text = (ikon[nama] or "•") .. "  " .. nama
+		local tanda = Instance.new("Frame")
+		tanda.Size = UDim2.new(0, 3, 0, 16)
+		tanda.Position = UDim2.new(0, -9, 0.5, -8)
+		tanda.BorderSizePixel = 0
+		tanda.ZIndex = 19
+		bind(tanda, "BackgroundColor3", "accent")
+		corner(tanda, 2)
+		tanda.Parent = b
+		local function cek()
+			tanda.Visible = currentTab == nama
+		end
+		b:GetPropertyChangedSignal("Font"):Connect(cek)
+		cek()
+	end
+
+	-- rapikan halaman AI
+	local ai = pages.AI
+	for _, o in ipairs(ai:GetChildren()) do
+		if o:IsA("UIListLayout") or o:IsA("UIPadding") then o:Destroy() end
+	end
+	ai.AutomaticCanvasSize = Enum.AutomaticSize.None
+	ai.CanvasSize = UDim2.new()
+	ai.ScrollingEnabled = false
+	ai.ScrollBarThickness = 0
+	for _, o in ipairs(ai:GetDescendants()) do
+		if o:IsA("TextButton") and o.Size.X.Offset == 68 and o.Size.Y.Offset == 28 then
+			o.Size = UDim2.new(0, 64, 0, 28)
+		end
+	end
+
+	-- tombol ALEX bisa digeser
+	ToolbarBtn.Position = UDim2.new(0, 12, 0.4, 0)
+	local geser, awal, posAwal, pindah
+	ToolbarBtn.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			geser, awal, posAwal, pindah = i, i.Position, ToolbarBtn.Position, false
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(i)
+		if geser and (i == geser or i.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = i.Position - awal
+			if d.Magnitude > 8 then pindah = true end
+			if pindah then
+				ToolbarBtn.Position = UDim2.new(posAwal.X.Scale, posAwal.X.Offset + d.X, posAwal.Y.Scale, posAwal.Y.Offset + d.Y)
+			end
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(i)
+		if i == geser or i.UserInputType == Enum.UserInputType.MouseButton1 then geser = nil end
+	end)
+	ToolbarBtn.MouseButton1Click:Connect(function()
+		if pindah then togglePanel() end
+	end)
+
+	-- teks sedikit lebih besar
 	local function besarkan(o)
 		if (o:IsA("TextLabel") or o:IsA("TextButton")) and not o:GetAttribute("Besar") then
 			o:SetAttribute("Besar", true)
 			o.TextSize += 1
 		end
 	end
-	for _, o in Panel:GetDescendants() do besarkan(o) end
+	for _, o in ipairs(Panel:GetDescendants()) do besarkan(o) end
 	Panel.DescendantAdded:Connect(function(o) task.defer(besarkan, o) end)
 
 	-- animasi muncul
@@ -2307,4 +2370,182 @@ do
 		end)
 		tween:Play()
 	end)
-end
+end)()
+
+;(function()
+	local function seret(obj, mulai, gerak)
+		local aktif, awal
+		obj.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+				aktif, awal = i, i.Position
+				mulai()
+			end
+		end)
+		UserInputService.InputChanged:Connect(function(i)
+			if aktif and (i == aktif or i.UserInputType == Enum.UserInputType.MouseMovement) then
+				gerak(i.Position - awal)
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(i)
+			if i == aktif or i.UserInputType == Enum.UserInputType.MouseButton1 then aktif = nil end
+		end)
+	end
+
+	local function pegangan(win)
+		local g = mkBtn(win, "◢", UDim2.fromOffset(30, 30), UDim2.new(1, -30, 1, -30), 1, C.txt2, 16)
+		g.ZIndex = 40
+		return g
+	end
+
+	local skalaAwal = currentScale
+	seret(pegangan(Panel), function()
+		skalaAwal = currentScale
+	end, function(d)
+		currentScale = math.clamp(skalaAwal + (d.X * 2 / W + d.Y / H) / 2, minScale, maxScale)
+		panelScale.Scale = currentScale
+	end)
+
+	local LW, LH = 300, 320
+	local jendela = {}
+
+	local function buatMenu(ftype, geserX)
+		local win = Instance.new("Frame")
+		win.Size = UDim2.fromOffset(LW, LH)
+		win.Active = true
+		win.ZIndex = 30
+		solid(win, "bg0")
+		win.Parent = ScreenGui
+		corner(win, 20)
+		stroke(win, 2)
+
+		local sk = Instance.new("UIScale")
+		local vp = workspace.CurrentCamera.ViewportSize
+		sk.Scale = math.clamp((vp.Y - 30) / LH, 0.5, 1)
+		sk.Parent = win
+		win.Position = UDim2.fromOffset(vp.X - LW * sk.Scale - 10 - geserX, (vp.Y - LH * sk.Scale) / 2)
+
+		local kepala = Instance.new("Frame")
+		kepala.Size = UDim2.new(1, -50, 0, 44)
+		kepala.BackgroundTransparency = 1
+		kepala.Active = true
+		kepala.ZIndex = 17
+		kepala.Parent = win
+		lbl(kepala, "Import " .. ftype, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(16, 8), C.txt0, 15, Enum.Font.GothamBold)
+		lbl(kepala, "Geser di sini untuk pindah", UDim2.new(1, -16, 0, 12), UDim2.fromOffset(16, 29), C.txt3, 9)
+
+		local posAwal
+		seret(kepala, function() posAwal = win.Position end, function(d)
+			win.Position = UDim2.fromOffset(posAwal.X.Offset + d.X, posAwal.Y.Offset + d.Y)
+		end)
+
+		local tutup = darkBtn(win, "X", UDim2.fromOffset(30, 30), UDim2.new(1, -40, 0, 8), 12)
+		tutup.MouseButton1Click:Connect(function() win.Visible = false end)
+
+		local cari = Instance.new("TextBox")
+		cari.Size = UDim2.new(1, -96, 0, 32)
+		cari.Position = UDim2.fromOffset(10, 50)
+		solid(cari, "bg2")
+		cari.Text = ""
+		cari.PlaceholderText = "Cari file..."
+		cari.PlaceholderColor3 = C.txt3
+		cari.TextColor3 = C.txt0
+		cari.Font = Enum.Font.Gotham
+		cari.TextSize = 12
+		cari.ClearTextOnFocus = false
+		cari.ZIndex = 18
+		cari.Parent = win
+		corner(cari, 12)
+
+		local scan = darkBtn(win, "SCAN", UDim2.fromOffset(70, 32), UDim2.new(1, -80, 0, 50), 11)
+
+		local daftar = Instance.new("ScrollingFrame")
+		daftar.Size = UDim2.new(1, -20, 1, -122)
+		daftar.Position = UDim2.fromOffset(10, 90)
+		daftar.BackgroundTransparency = 1
+		daftar.BorderSizePixel = 0
+		daftar.ScrollBarThickness = 3
+		daftar.CanvasSize = UDim2.new()
+		daftar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		daftar.ZIndex = 17
+		daftar.Parent = win
+		local susun = Instance.new("UIListLayout")
+		susun.Padding = UDim.new(0, 6)
+		susun.Parent = daftar
+
+		local status = lbl(win, "", UDim2.new(1, -50, 0, 16), UDim2.new(0, 14, 1, -24), C.txt2, 10)
+
+		local urutan = 0
+		local function isi(ulang)
+			urutan += 1
+			local ini = urutan
+			task.spawn(function()
+				if ulang or #allFiles == 0 then
+					status.Text = "Scanning..."
+					allFiles = scanAll()
+					refreshStats()
+				end
+				if ini ~= urutan then return end
+				for _, o in ipairs(daftar:GetChildren()) do
+					if o:IsA("Frame") then o:Destroy() end
+				end
+				local kata, n = cari.Text:lower(), 0
+				for _, info in ipairs(allFiles) do
+					if ini ~= urutan then return end
+					if info.ftype == ftype and info.name:lower():find(kata, 1, true) then
+						n += 1
+						local baris = Instance.new("Frame")
+						baris.Size = UDim2.new(1, -6, 0, 44)
+						solid(baris, "bg2")
+						baris.ZIndex = 18
+						baris.Parent = daftar
+						corner(baris, 12)
+						lbl(baris, info.name, UDim2.new(1, -92, 1, 0), UDim2.fromOffset(12, 0), C.txt0, 11, Enum.Font.GothamBold)
+						local tombol = darkBtn(baris, "IMPORT", UDim2.fromOffset(68, 28), UDim2.new(1, -76, 0.5, -14), 10)
+						local sibuk = false
+						tombol.MouseButton1Click:Connect(function()
+							if sibuk then return end
+							sibuk = true
+							tombol.Text = "..."
+							local jalan, ok, pesan = pcall(loadFile, info)
+							if not jalan then ok, pesan = false, ok end
+							addHistory(info.name, ok, pesan)
+							if ok then
+								totalLoaded += 1
+								refreshStats()
+							end
+							tombol.Text = ok and "DONE" or "FAIL"
+							showToast(ok and ("Berhasil: " .. info.name) or ("Gagal: " .. tostring(pesan)), ok and C.ok or C.err)
+							task.wait(1.5)
+							tombol.Text = "IMPORT"
+							sibuk = false
+						end)
+						if n % 40 == 0 then task.wait() end
+					end
+				end
+				status.Text = n .. " file " .. ftype
+			end)
+		end
+
+		scan.MouseButton1Click:Connect(function() isi(true) end)
+		cari:GetPropertyChangedSignal("Text"):Connect(function() isi(false) end)
+
+		local awalSk = sk.Scale
+		seret(pegangan(win), function() awalSk = sk.Scale end, function(d)
+			sk.Scale = math.clamp(awalSk + (d.X / LW + d.Y / LH) / 2, 0.5, 1.6)
+		end)
+
+		isi(false)
+		return win
+	end
+
+	for n, ftype in ipairs({ "RBXM", "RBXL" }) do
+		local baris = actionRow(pages.Home, "Menu " .. ftype, "Buka daftar " .. ftype .. " di jendela terpisah", function()
+			if jendela[ftype] then
+				jendela[ftype].Visible = true
+			else
+				jendela[ftype] = buatMenu(ftype, (n - 1) * 30)
+			end
+		end)
+		baris.LayoutOrder = n - 10
+	end
+end)()
