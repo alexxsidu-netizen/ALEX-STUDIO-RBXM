@@ -2549,3 +2549,120 @@ end)()
 		baris.LayoutOrder = n - 10
 	end
 end)()
+
+;(function()
+	-- badge huruf pengganti emoji
+	local kode = {
+		Home = "HM", Scan = "SC", Library = "LB", Favorites = "FV",
+		History = "HS", Folders = "FD", Log = "LG", Diagnostics = "DG",
+		Tools = "TL", Music = "MS", AI = "AI", Colors = "CL",
+		Appearance = "AP", Settings = "ST", Help = "?", About = "i"
+	}
+	for nama, b in pairs(tabBtns) do
+		b.Text = nama
+		local pad = b:FindFirstChildOfClass("UIPadding")
+		if pad then pad.PaddingLeft = UDim.new(0, 40) end
+		for _, o in ipairs(b:GetChildren()) do
+			if o:IsA("Frame") and o.Size.X.Offset == 3 then
+				o.Position = UDim2.new(0, -38, 0.5, -8)
+			end
+		end
+		local badge = Instance.new("TextLabel")
+		badge.Size = UDim2.fromOffset(22, 22)
+		badge.Position = UDim2.new(0, -30, 0.5, -11)
+		badge.BorderSizePixel = 0
+		badge.Text = kode[nama] or "-"
+		badge.Font = Enum.Font.GothamBold
+		badge.TextSize = 8
+		badge.ZIndex = 19
+		bind(badge, "BackgroundColor3", "bg3")
+		bind(badge, "TextColor3", "txt0")
+		corner(badge, 7)
+		badge.Parent = b
+	end
+
+	-- profil pemain di header
+	local foto = "rbxthumb://type=AvatarHeadShot&id=" .. LocalPlayer.UserId .. "&w=150&h=150"
+	local function gambar(parent, ukuran, pos)
+		local g = Instance.new("ImageLabel")
+		g.Size = UDim2.fromOffset(ukuran, ukuran)
+		g.Position = pos
+		g.Image = foto
+		g.BorderSizePixel = 0
+		g.ZIndex = 19
+		bind(g, "BackgroundColor3", "bg3")
+		corner(g, ukuran)
+		g.Parent = parent
+		return g
+	end
+
+	local chip = Instance.new("Frame")
+	chip.Size = UDim2.fromOffset(170, 36)
+	chip.Position = UDim2.new(1, -250, 0, 5)
+	solid(chip, "bg2")
+	chip.ZIndex = 17
+	chip.Parent = header
+	corner(chip, 18)
+	stroke(chip, 1)
+	gambar(chip, 28, UDim2.fromOffset(4, 4))
+	lbl(chip, LocalPlayer.DisplayName, UDim2.new(1, -46, 0, 15), UDim2.fromOffset(38, 4), C.txt0, 11, Enum.Font.GothamBold)
+	lbl(chip, "@" .. LocalPlayer.Name, UDim2.new(1, -46, 0, 12), UDim2.fromOffset(38, 20), C.txt2, 9)
+
+	-- dashboard di Home
+	for _, f in ipairs(pages.Home:GetChildren()) do
+		for _, o in ipairs(f:GetChildren()) do
+			if o:IsA("TextLabel") and o.Text == "ALEX STUDIO" then f.Visible = false end
+		end
+	end
+
+	local sapa = makeRow(pages.Home, 60)
+	sapa.LayoutOrder = -20
+	gambar(sapa, 44, UDim2.fromOffset(8, 8))
+	lbl(sapa, "Halo, " .. LocalPlayer.DisplayName, UDim2.new(1, -72, 0, 20), UDim2.fromOffset(62, 11), C.txt0, 15, Enum.Font.GothamBold)
+	lbl(sapa, "Import dan kelola file kamu dari sini.", UDim2.new(1, -72, 0, 14), UDim2.fromOffset(62, 34), C.txt2, 10)
+
+	local grid = Instance.new("Frame")
+	grid.Size = UDim2.new(1, 0, 0, 72)
+	grid.BackgroundTransparency = 1
+	grid.ZIndex = 17
+	grid.LayoutOrder = -15
+	grid.Parent = pages.Home
+
+	local angka = {}
+	for i, judul in ipairs({ "Total File", "Model", "Place", "Diimpor" }) do
+		local kartu = Instance.new("Frame")
+		kartu.Size = UDim2.new(0.25, -6, 1, 0)
+		kartu.Position = UDim2.new((i - 1) * 0.25, (i - 1) * 2, 0, 0)
+		solid(kartu, "bg2")
+		kartu.ZIndex = 17
+		kartu.Parent = grid
+		corner(kartu, 14)
+		stroke(kartu, 1)
+		lbl(kartu, judul, UDim2.new(1, -16, 0, 14), UDim2.fromOffset(10, 9), C.txt2, 9, Enum.Font.GothamBold)
+		angka[i] = lbl(kartu, "0", UDim2.new(1, -16, 0, 30), UDim2.fromOffset(10, 30), C.txt0, 22, Enum.Font.GothamBlack)
+	end
+
+	local lama = refreshStats
+	refreshStats = function()
+		lama()
+		local model, place = 0, 0
+		for _, f in ipairs(allFiles) do
+			if f.ftype == "RBXM" then model += 1 else place += 1 end
+		end
+		angka[1].Text = tostring(#allFiles)
+		angka[2].Text = tostring(model)
+		angka[3].Text = tostring(place)
+		angka[4].Text = tostring(totalLoaded)
+	end
+	refreshStats()
+
+	-- garis tepi dibuat lebih halus
+	local function halus(o)
+		if o:IsA("UIStroke") and o.Parent ~= Panel then
+			o.Thickness = 1
+			o.Transparency = 0.45
+		end
+	end
+	for _, o in ipairs(Panel:GetDescendants()) do halus(o) end
+	Panel.DescendantAdded:Connect(halus)
+end)()
