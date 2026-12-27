@@ -13,7 +13,7 @@ end
 -- ===============================
 local Players = game:GetService("Players") local ReplicatedStorage = game:GetService("ReplicatedStorage") local HttpService = game:GetService("HttpService") local UserInputService = game:GetService("UserInputService") local InsertService = game:GetService("InsertService") local CoreGui = game:GetService("CoreGui") local TweenService = game:GetService("TweenService") local RunService = game:GetService("RunService") local TeleportService = game:GetService("TeleportService") local SoundService = game:GetService("SoundService") local LocalPlayer = Players.LocalPlayer local CoreDest = pcall(function() return CoreGui.Name
 end
-) and CoreGui or LocalPlayer:WaitForChild("PlayerGui") local VERSION = "v26.3" _G.MA_IMPORTER_SOURCES = _G.MA_IMPORTER_SOURCES or {
+) and CoreGui or LocalPlayer:WaitForChild("PlayerGui") local VERSION = "v3" _G.MA_IMPORTER_SOURCES = _G.MA_IMPORTER_SOURCES or {
 }-- ===============================
 --   PALETTE + THEME
 -- ===============================
@@ -685,7 +685,7 @@ end
 --   DESTROY OLD GUI
 -- ===============================
 for _, name in ipairs( {
-  "MA_Importer", "LANGZImporterUI", "ALEXSTUDIO_Importer"
+  "MA_Importer", "ALEXSTUDIO_Importer"
 }) do
   if CoreDest:FindFirstChild(name) then
     CoreDest[name]:Destroy()
@@ -2665,4 +2665,385 @@ end)()
 	end
 	for _, o in ipairs(Panel:GetDescendants()) do halus(o) end
 	Panel.DescendantAdded:Connect(halus)
+end)()
+
+;(function()
+	-- tema hitam
+	strokeBase = Color3.fromRGB(170, 170, 185)
+	guiBase = Color3.fromRGB(6, 6, 8)
+	applyTheme()
+	for _, f in ipairs(header:GetChildren()) do
+		local g = f:IsA("Frame") and f.Size.Y.Offset == 2 and f:FindFirstChildOfClass("UIGradient")
+		if g then g.Color = ColorSequence.new(Color3.fromRGB(200, 200, 215)) end
+	end
+
+	-- setiap menu dibuka di jendela terpisah (kiri / kanan)
+	local WW, WH = 280, 340
+	local jendela, slot = {}, {}
+	local giliran = 1
+	local skalaNormal
+
+	local function cekKosong()
+		if not slot[1] and not slot[2] and skalaNormal then
+			currentScale = skalaNormal
+			panelScale.Scale = currentScale
+			skalaNormal = nil
+		end
+	end
+
+	local function tutup(nama)
+		jendela[nama].win.Visible = false
+		for i = 1, 2 do
+			if slot[i] == nama then slot[i] = nil end
+		end
+		cekKosong()
+	end
+
+	local function buat(nama)
+		local win = Instance.new("Frame")
+		win.Size = UDim2.fromOffset(WW, WH)
+		win.Active = true
+		win.ZIndex = 25
+		solid(win, "bg0")
+		win.Parent = ScreenGui
+		corner(win, 20)
+		stroke(win, 1.5)
+		local sk = Instance.new("UIScale")
+		sk.Parent = win
+
+		local kepala = Instance.new("Frame")
+		kepala.Size = UDim2.new(1, -50, 0, 34)
+		kepala.BackgroundTransparency = 1
+		kepala.Active = true
+		kepala.ZIndex = 17
+		kepala.Parent = win
+		lbl(kepala, nama, UDim2.new(1, -16, 1, 0), UDim2.fromOffset(16, 2), C.txt0, 15, Enum.Font.GothamBold)
+
+		local x = darkBtn(win, "X", UDim2.fromOffset(26, 26), UDim2.new(1, -36, 0, 6), 11)
+		x.MouseButton1Click:Connect(function() tutup(nama) end)
+
+		local aktif, awal, posAwal
+		kepala.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+				aktif, awal, posAwal = i, i.Position, win.Position
+			end
+		end)
+		UserInputService.InputChanged:Connect(function(i)
+			if aktif and (i == aktif or i.UserInputType == Enum.UserInputType.MouseMovement) then
+				local d = i.Position - awal
+				win.Position = UDim2.new(posAwal.X.Scale, posAwal.X.Offset + d.X, posAwal.Y.Scale, posAwal.Y.Offset + d.Y)
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(i)
+			if i == aktif or i.UserInputType == Enum.UserInputType.MouseButton1 then aktif = nil end
+		end)
+
+		pages[nama].Parent = win
+		jendela[nama] = { win = win, sk = sk }
+	end
+
+	local tabLama = setTab
+	setTab = function(nama)
+		if nama == "Home" then
+			tabLama(nama)
+			for n in pairs(jendela) do pages[n].Visible = true end
+			return
+		end
+		if not jendela[nama] then buat(nama) end
+		local j = jendela[nama]
+		local s = (slot[1] == nama and 1) or (slot[2] == nama and 2)
+		if not s then
+			s = (not slot[1] and 1) or (not slot[2] and 2) or giliran
+			if slot[s] then tutup(slot[s]) end
+			giliran = 3 - s
+		end
+		slot[s] = nama
+
+		-- kecilkan panel utama supaya muat tiga jendela
+		local vp = workspace.CurrentCamera.ViewportSize
+		skalaNormal = skalaNormal or currentScale
+		currentScale = math.min(skalaNormal, math.clamp(vp.X * 0.48 / W, 0.5, 0.8))
+		panelScale.Scale = currentScale
+		Panel.Position = UDim2.new(0.5, 0, 0.5, -H * currentScale / 2)
+		local sisi = (vp.X - W * currentScale) / 2 - 8
+		j.sk.Scale = math.clamp(math.min(sisi / WW, (vp.Y - 20) / WH), 0.5, 1)
+		local x = s == 1 and 4 or vp.X - WW * j.sk.Scale - 4
+		j.win.Position = UDim2.new(0, x, 0.5, -WH * j.sk.Scale / 2)
+		j.win.Visible = true
+		pages[nama].Visible = true
+		currentTab = nama
+		if openHooks[nama] then task.spawn(openHooks[nama]) end
+	end
+
+	Panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not Panel.Visible then
+			for n, j in pairs(jendela) do
+				if j.win.Visible then tutup(n) end
+			end
+		end
+	end)
+
+	-- kartu Fitur & Tools di Home
+	local grid = Instance.new("Frame")
+	grid.Size = UDim2.new(1, 0, 0, 0)
+	grid.AutomaticSize = Enum.AutomaticSize.Y
+	grid.BackgroundTransparency = 1
+	grid.ZIndex = 17
+	grid.LayoutOrder = -6
+	grid.Parent = pages.Home
+	local susun = Instance.new("UIGridLayout")
+	susun.CellSize = UDim2.new(0.5, -4, 0, 52)
+	susun.CellPadding = UDim2.fromOffset(6, 6)
+	susun.SortOrder = Enum.SortOrder.LayoutOrder
+	susun.Parent = grid
+
+	for i, d in ipairs({
+		{ "Library", "LB", "Daftar semua file" },
+		{ "Scan", "SC", "Cari file baru" },
+		{ "Music", "MS", "Putar lagu" },
+		{ "AI", "AI", "Chat asisten" },
+		{ "Tools", "TL", "Salin ID, rejoin" },
+		{ "Colors", "CL", "Ganti warna" },
+	}) do
+		local k = makeRow(grid, 52)
+		k.LayoutOrder = i
+		local ikon = lbl(k, d[2], UDim2.fromOffset(34, 34), UDim2.fromOffset(9, 9), C.txt0, 11, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+		ikon.BackgroundTransparency = 0
+		bind(ikon, "BackgroundColor3", "bg3")
+		corner(ikon, 9)
+		lbl(k, d[1], UDim2.new(1, -58, 0, 16), UDim2.fromOffset(51, 10), C.txt0, 12, Enum.Font.GothamBold)
+		lbl(k, d[3], UDim2.new(1, -58, 0, 13), UDim2.fromOffset(51, 29), C.txt2, 9)
+		local b = mkBtn(k, "", UDim2.fromScale(1, 1), UDim2.new(), 1)
+		b.MouseButton1Click:Connect(function() setTab(d[1]) end)
+	end
+end)()
+
+;(function()
+	-- ===== FIX IMPORT =====
+	-- anchor SEBELUM masuk workspace supaya part tidak jatuh
+	local masukLama = insertObjects
+	insertObjects = function(objs, isRbxl, src)
+		for _, o in ipairs(objs) do
+			pcall(function()
+				local semua = o:GetDescendants()
+				table.insert(semua, o)
+				for _, p in ipairs(semua) do
+					if p:IsA("BasePart") then
+						if p:GetAttribute("SL_Anchored") == nil then
+							p:SetAttribute("SL_Anchored", p.Anchored)
+						end
+						p.Anchored = true
+					end
+				end
+			end)
+		end
+		return masukLama(objs, isRbxl, src)
+	end
+
+	-- ambil tiap Item paling luar dari file XML
+	local function pecah(xml)
+		local hasil, pos, dalam, mulai = {}, 1, 0, 1
+		while true do
+			local a = xml:find("<", pos, true)
+			if not a then break end
+			if xml:sub(a, a + 8) == "<![CDATA[" then
+				local _, e = xml:find("]]>", a + 9, true)
+				pos = (e or #xml) + 1
+			elseif xml:find("^<Item[%s>]", a) then
+				if dalam == 0 then mulai = a end
+				dalam += 1
+				pos = a + 5
+			elseif xml:sub(a, a + 6) == "</Item>" then
+				dalam -= 1
+				if dalam == 0 then table.insert(hasil, xml:sub(mulai, a + 6)) end
+				pos = a + 7
+			else
+				pos = a + 1
+			end
+		end
+		return hasil
+	end
+
+	local function ambil(path)
+		local ok, objs = pcall(function() return game:GetObjects(getcustomasset(path)) end)
+		return ok and objs or {}
+	end
+
+	local muatLama = loadFile
+	loadFile = function(info)
+		if not (info.path:lower():match("%.rbxmx$") and getcustomasset and writefile) then
+			return muatLama(info)
+		end
+		local xml = safeReadFile(info.path)
+		if not xml then return false, "readfile gagal" end
+		local item = pecah(xml)
+		local objs = ambil(info.path)
+		if #item > #objs then
+			-- executor cuma memuat sebagian: muat satu per satu
+			local kepala = xml:match("^(.-)<Item[%s>]") or '<roblox version="4">'
+			local ekor = (xml:match("<SharedStrings>.-</SharedStrings>") or "") .. "</roblox>"
+			objs = {}
+			for i, isi in ipairs(item) do
+				local tmp = "ALEXSTUDIO_tmp_" .. os.time() .. "_" .. i .. ".rbxmx"
+				writefile(tmp, kepala .. isi .. ekor)
+				for _, o in ipairs(ambil(tmp)) do table.insert(objs, o) end
+				if delfile then pcall(delfile, tmp) end
+				if i % 10 == 0 then task.wait() end
+			end
+		end
+		if #objs == 0 then return muatLama(info) end
+		local part = 0
+		for _, o in ipairs(objs) do
+			if o:IsA("BasePart") then part += 1 end
+			for _, d in ipairs(o:GetDescendants()) do
+				if d:IsA("BasePart") then part += 1 end
+			end
+		end
+		local n = insertObjects(objs, false, {})
+		return n > 0, n .. " object, " .. part .. " part"
+	end
+
+	-- ===== TEMA SPOTIFY =====
+	local HIJAU = Color3.fromRGB(30, 215, 96)
+	local HITAM = Color3.fromRGB(0, 0, 0)
+	shimmerOn = false
+	strokeBase = HIJAU
+	guiBase = Color3.fromRGB(18, 18, 18)
+	applyTheme()
+
+	local function gaya(o)
+		if o:IsA("UIStroke") then
+			o.Transparency = 0.85
+		elseif o:IsA("TextButton") and o.Text == "IMPORT" then
+			o.BackgroundColor3 = HIJAU
+			o.TextColor3 = HITAM
+			local baris = o.Parent
+			if baris.Size.Y.Offset == 44 then
+				local nama = baris:FindFirstChildOfClass("TextLabel")
+				if nama then
+					nama.Position = UDim2.fromOffset(46, 0)
+					nama.Size = UDim2.new(1, -126, 1, 0)
+					local cover = lbl(baris, "♪", UDim2.fromOffset(32, 32), UDim2.fromOffset(6, 6), HIJAU, 16, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+					cover.BackgroundTransparency = 0
+					cover.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+					corner(cover, 6)
+				end
+			end
+		end
+	end
+	for _, o in ipairs(ScreenGui:GetDescendants()) do gaya(o) end
+	ScreenGui.DescendantAdded:Connect(function(o) task.defer(gaya, o) end)
+
+	-- ===== PEMUTAR MUSIK =====
+	local page = pages.Music
+	for _, o in ipairs(page:GetChildren()) do
+		if o:IsA("UIListLayout") or o:IsA("UIPadding") then o:Destroy()
+		elseif o:IsA("GuiObject") then o.Visible = false end
+	end
+	page.AutomaticCanvasSize = Enum.AutomaticSize.None
+	page.CanvasSize = UDim2.new()
+	page.ScrollingEnabled = false
+
+	local list = Instance.new("ScrollingFrame")
+	list.Size = UDim2.new(1, 0, 1, -104)
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 3
+	list.CanvasSize = UDim2.new()
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.ZIndex = 17
+	list.Parent = page
+	Instance.new("UIListLayout", list).SortOrder = Enum.SortOrder.LayoutOrder
+
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.new(1, 0, 0, 98)
+	bar.Position = UDim2.new(0, 0, 1, -100)
+	bar.BackgroundColor3 = Color3.fromRGB(36, 36, 36)
+	bar.BorderSizePixel = 0
+	bar.ZIndex = 17
+	bar.Parent = page
+	corner(bar, 12)
+
+	local judul = lbl(bar, "Pilih lagu", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 6), C.white, 12, Enum.Font.GothamBold)
+	local waktu = lbl(bar, "0:00 / 0:00", UDim2.new(1, -20, 0, 12), UDim2.fromOffset(10, 24), C.txt2, 9)
+
+	local jalur = Instance.new("Frame")
+	jalur.Size = UDim2.new(1, -20, 0, 4)
+	jalur.Position = UDim2.fromOffset(10, 42)
+	jalur.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+	jalur.BorderSizePixel = 0
+	jalur.ZIndex = 18
+	jalur.Parent = bar
+	local isi = Instance.new("Frame")
+	isi.Size = UDim2.fromScale(0, 1)
+	isi.BackgroundColor3 = HIJAU
+	isi.BorderSizePixel = 0
+	isi.ZIndex = 19
+	isi.Parent = jalur
+
+	local function tombol(teks, x, lebar)
+		local b = mkBtn(bar, teks, UDim2.fromOffset(lebar, 36), UDim2.new(0.5, x, 0, 54), 0, C.white, 11)
+		b.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+		b.Font = Enum.Font.GothamBold
+		corner(b, 18)
+		return b
+	end
+	local turun = tombol("V-", -118, 36)
+	local mundur = tombol("|<", -76, 36)
+	local play = tombol("PLAY", -34, 68)
+	local maju = tombol(">|", 40, 36)
+	local naik = tombol("V+", 82, 36)
+	play.BackgroundColor3 = HIJAU
+	play.TextColor3 = HITAM
+
+	local nomor, jeda = 0, false
+	local judulBaris = {}
+	local function putar(i)
+		nomor = (i - 1) % #MUSIC_LIST + 1
+		jeda = false
+		playMusic(MUSIC_LIST[nomor][2], MUSIC_LIST[nomor][1])
+		judul.Text = MUSIC_LIST[nomor][1]
+		for n, l in ipairs(judulBaris) do
+			l.TextColor3 = n == nomor and HIJAU or C.white
+		end
+		local s = currentSound
+		s.Ended:Connect(function()
+			if s == currentSound then putar(nomor + 1) end
+		end)
+	end
+
+	for i, lagu in ipairs(MUSIC_LIST) do
+		local r = mkBtn(list, "", UDim2.new(1, -6, 0, 38), UDim2.new(), 1)
+		r.LayoutOrder = i
+		lbl(r, tostring(i), UDim2.fromOffset(24, 38), UDim2.fromOffset(4, 0), C.txt2, 10)
+		judulBaris[i] = lbl(r, lagu[1], UDim2.new(1, -36, 1, 0), UDim2.fromOffset(32, 0), C.white, 11, Enum.Font.GothamMedium)
+		r.MouseButton1Click:Connect(function() putar(i) end)
+	end
+
+	play.MouseButton1Click:Connect(function()
+		if not currentSound then putar(math.max(nomor, 1)) return end
+		jeda = not jeda
+		if jeda then currentSound:Pause() else currentSound:Resume() end
+	end)
+	mundur.MouseButton1Click:Connect(function() putar(nomor - 1) end)
+	maju.MouseButton1Click:Connect(function() putar(nomor + 1) end)
+	local function volume(d)
+		musicVolume = math.clamp(musicVolume + d, 0, 1)
+		if currentSound then currentSound.Volume = musicVolume end
+		showToast("Volume " .. math.floor(musicVolume * 100 + 0.5) .. "%", HIJAU)
+	end
+	turun.MouseButton1Click:Connect(function() volume(-0.1) end)
+	naik.MouseButton1Click:Connect(function() volume(0.1) end)
+
+	local function jam(t)
+		return string.format("%d:%02d", math.floor(t / 60), math.floor(t % 60))
+	end
+	local sambung = RunService.Heartbeat:Connect(function()
+		local s = currentSound
+		play.Text = (s and not jeda) and "PAUSE" or "PLAY"
+		local pos, total = s and s.TimePosition or 0, s and s.TimeLength or 0
+		isi.Size = UDim2.fromScale(total > 0 and pos / total or 0, 1)
+		waktu.Text = jam(pos) .. " / " .. jam(total)
+	end)
+	ScreenGui.Destroying:Connect(function() sambung:Disconnect() end)
 end)()
